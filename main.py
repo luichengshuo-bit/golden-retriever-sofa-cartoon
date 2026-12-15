@@ -14,11 +14,11 @@ BG_PLANK     = (160, 114, 70)
 FRAME_WOOD   = (92, 64, 45)
 FRAME_ART    = (215, 195, 175)
 SOFA_BASE    = (42, 86, 108)
-SOFA_SHAD    = (26, 56, 74)
-SOFA_FLAP    = (60, 115, 145)
-FOAM_TAN     = (210, 160, 100)
-FLUFF_WHITE  = (252, 252, 255)
-FLUFF_SHAD   = (210, 222, 238)
+SOFA_SHAD    = (24, 50, 68)
+SOFA_FLAP    = (55, 105, 132)
+FOAM_TAN     = (236, 212, 160)
+FLUFF_WHITE  = (252, 253, 255)
+FLUFF_SHAD   = (212, 224, 240)
 DOG_GOLD     = (224, 148, 56)
 DOG_CREAM    = (248, 222, 180)
 DOG_NOSE     = (35, 30, 28)
@@ -109,9 +109,20 @@ def ink_poly(pts, color):
     draw_poly(expanded, OUTLINE)
     draw_poly(pts, color)
 
+def fluff_cloud(lobes):
+    # Pass 1: Outline silhouette of entire multi-lobe cloud cluster
+    for cx, cy, r in lobes:
+        draw_circle(cx, cy, r + 4, OUTLINE)
+    # Pass 2: Pale cool underside shadows
+    for cx, cy, r in lobes:
+        draw_circle(cx, cy + 4, r, FLUFF_SHAD)
+    # Pass 3: Bright crisp white interior fill
+    for cx, cy, r in lobes:
+        draw_circle(cx, cy - 2, r - 2, FLUFF_WHITE)
+
 # --- SCENE RENDERING ---
 
-# 1. Background Wall & Floor
+# 1. Background Wall & Wood Floor
 draw_rect(0, 0, W, 580, BG_WALL)
 draw_rect(0, 550, W, 580, BG_WAINS)
 draw_rect(0, 580, W, H, BG_FLOOR)
@@ -124,81 +135,116 @@ draw_poly([(770, 0), (770, 110)], OUTLINE)
 ink_poly(frame_pts, FRAME_WOOD)
 draw_rect(730, 135, 815, 245, FRAME_ART)
 
-# 3. Sofa Base & Side Cushions
-draw_ellipse(480, 780, 360, 40, (10, 10, 10)) # Sofa floor shadow
-ink_poly([(120, 420), (840, 420), (840, 760), (120, 760)], SOFA_BASE)
-# Left and Right intact cushions
-ink_ellipse(240, 580, 110, 140, SOFA_BASE)
-ink_ellipse(720, 580, 110, 140, SOFA_BASE)
+# 3. Sofa Base, Armrests & Feet
+draw_ellipse(480, 780, 380, 40, (15, 15, 15)) # Sofa floor shadow
+# 4 Sofa Wooden Feet
+for fx in [100, 150, 770, 820]:
+    draw_rect(fx, 730, fx + 25, 765, FRAME_WOOD)
+    draw_rect(fx - 2, 760, fx + 27, 770, OUTLINE)
 
-# 4. Center Crater & Torn Flaps
-ink_ellipse(480, 600, 150, 120, SOFA_SHAD)
-# Exposed Foam
-ink_ellipse(480, 620, 90, 70, FOAM_TAN)
-ink_circle(440, 640, 30, FOAM_TAN)
-ink_circle(520, 640, 30, FOAM_TAN)
-# Torn Fabric Flaps
-ink_poly([(350, 520), (430, 580), (380, 650)], SOFA_FLAP)
-ink_poly([(610, 520), (530, 580), (580, 650)], SOFA_FLAP)
-ink_poly([(420, 720), (480, 680), (540, 720)], SOFA_FLAP)
+# Main sofa base backing & body
+ink_poly([(80, 390), (880, 390), (880, 740), (80, 740)], SOFA_BASE)
 
-# 5. Billowing Cotton Fluff Drifts
-fluff_drifts = [
-    (180, 680, 80), (240, 740, 95), (320, 780, 90),
-    (640, 780, 90), (720, 740, 95), (780, 680, 80),
-    (420, 810, 85), (540, 810, 85), (370, 840, 75), (590, 840, 75)
-]
-for fx, fy, fr in fluff_drifts:
-    ink_circle(fx, fy - 10, fr, FLUFF_SHAD)
-    ink_circle(fx, fy, fr - 8, FLUFF_WHITE)
+# Left & Right Armrests
+ink_ellipse(120, 520, 55, 150, SOFA_BASE)
+ink_ellipse(840, 520, 55, 150, SOFA_BASE)
 
-# 6. Dog Body & Paws (Seated in Crater)
-ink_ellipse(480, 620, 100, 110, DOG_GOLD) # Torso in pit
-# Chest ruff
-ink_ellipse(480, 530, 75, 65, DOG_CREAM)
-# Paws neatly together
-ink_circle(430, 690, 25, DOG_GOLD)
-ink_circle(530, 690, 25, DOG_GOLD)
-draw_circle(425, 695, 8, DOG_CREAM)
-draw_circle(435, 695, 8, DOG_CREAM)
-draw_circle(525, 695, 8, DOG_CREAM)
-draw_circle(535, 695, 8, DOG_CREAM)
+# Intact Side Cushions
+ink_ellipse(245, 560, 95, 140, SOFA_BASE)
+ink_ellipse(715, 560, 95, 140, SOFA_BASE)
+
+# 4. Center Burst Crater & Torn Flaps
+ink_ellipse(480, 580, 145, 120, SOFA_SHAD)
+
+# Exposed Foam Chunks
+ink_ellipse(480, 610, 85, 60, FOAM_TAN)
+ink_circle(425, 635, 28, FOAM_TAN)
+ink_circle(535, 635, 28, FOAM_TAN)
+ink_circle(480, 665, 22, FOAM_TAN)
+
+# Torn Fabric Flaps & Dashed Stitching
+ink_poly([(340, 490), (420, 570), (370, 640)], SOFA_FLAP)
+ink_poly([(620, 490), (540, 570), (590, 640)], SOFA_FLAP)
+ink_poly([(410, 690), (480, 660), (550, 690)], SOFA_FLAP)
+# Stitching accents on flaps
+for sx, sy in [(380, 530), (400, 550), (580, 530), (560, 550), (460, 675), (500, 675)]:
+    draw_circle(sx, sy, 3, (255, 255, 255))
+
+# 5. Billowing Fluff Clouds (Merger of overlapping lobes, NO internal black rings!)
+fluff_cloud([
+    (180, 680, 42), (220, 730, 48), (280, 770, 52), (340, 800, 45)
+]) # Left floor drift
+fluff_cloud([
+    (780, 680, 42), (740, 730, 48), (680, 770, 52), (620, 800, 45)
+]) # Right floor drift
+fluff_cloud([
+    (400, 790, 46), (480, 820, 52), (560, 790, 46), (440, 835, 38)
+]) # Center floor mound
+fluff_cloud([
+    (310, 610, 36), (280, 660, 40), (350, 670, 38)
+]) # Left side sofa spill
+fluff_cloud([
+    (650, 610, 36), (680, 660, 40), (610, 670, 38)
+]) # Right side sofa spill
+
+# 6. Dog Body, Feathered Tail & Paws (Seated proudly in crater)
+# Fluffy Tail peeking to the left
+ink_ellipse(370, 560, 45, 28, DOG_GOLD)
+ink_ellipse(350, 545, 25, 20, DOG_CREAM)
+
+# Torso & Chest Ruff
+ink_ellipse(480, 600, 95, 105, DOG_GOLD)
+ink_ellipse(480, 515, 72, 60, DOG_CREAM)
+
+# Neat Front Paws together
+ink_circle(435, 680, 24, DOG_GOLD)
+ink_circle(525, 680, 24, DOG_GOLD)
+draw_circle(428, 686, 7, DOG_CREAM)
+draw_circle(442, 686, 7, DOG_CREAM)
+draw_circle(518, 686, 7, DOG_CREAM)
+draw_circle(532, 686, 7, DOG_CREAM)
 
 # 7. Dog Head & Floppy Ears
-ink_ellipse(480, 420, 85, 80, DOG_GOLD)
-ink_ellipse(400, 440, 35, 75, DOG_GOLD) # Left floppy ear
-ink_ellipse(560, 440, 35, 75, DOG_GOLD) # Right floppy ear
+ink_ellipse(480, 410, 82, 78, DOG_GOLD)
+ink_ellipse(395, 435, 32, 72, DOG_GOLD) # Left floppy ear
+ink_ellipse(565, 435, 32, 72, DOG_GOLD) # Right floppy ear
 
-# 8. Smug Innocent Face
-# Eyebrows (raised innocent arch)
-ink_poly([(435, 360), (455, 350), (475, 360)], DOG_GOLD)
-ink_poly([(485, 360), (505, 350), (525, 360)], DOG_GOLD)
-# Big expressive eyes with white catchlights
-ink_circle(455, 385, 14, DOG_NOSE)
-ink_circle(505, 385, 14, DOG_NOSE)
-draw_circle(450, 380, 5, (255, 255, 255))
-draw_circle(500, 380, 5, (255, 255, 255))
-# Muzzle & Nose
-ink_ellipse(480, 435, 45, 35, DOG_CREAM)
-ink_circle(480, 425, 16, DOG_NOSE)
-draw_circle(475, 420, 4, (255, 255, 255)) # Nose highlight
-# Polite closed smile
-draw_ellipse(480, 455, 20, 8, DOG_NOSE)
-draw_ellipse(480, 453, 16, 6, DOG_CREAM)
+# 8. Smug Innocent Face (Sideways glancing eyes + catchlights)
+# Raised innocent arched eyebrows
+ink_poly([(435, 350), (455, 340), (475, 350)], DOG_GOLD)
+ink_poly([(485, 350), (505, 340), (525, 350)], DOG_GOLD)
 
-# 9. Head Fluff Tuft (Single funny white tuft on top)
-ink_circle(480, 335, 22, FLUFF_SHAD)
-ink_circle(480, 340, 18, FLUFF_WHITE)
+# Big expressive eyes looking slightly to the side ("innocent bystander")
+ink_circle(458, 375, 13, DOG_NOSE)
+ink_circle(502, 375, 13, DOG_NOSE)
+draw_circle(462, 371, 5, (255, 255, 255)) # White catchlight offset
+draw_circle(506, 371, 5, (255, 255, 255))
 
-# 10. Floating Mid-Air Fluff Wisps (12+ instances)
-wisps = [
-    (280, 320, 18), (340, 220, 22), (200, 480, 15),
-    (680, 240, 25), (760, 360, 18), (820, 480, 20),
-    (320, 520, 16), (640, 520, 19), (380, 280, 14),
-    (580, 280, 22), (500, 240, 16), (440, 220, 18)
-]
-for wx, wy, wr in wisps:
-    ink_circle(wx, wy, wr, FLUFF_WHITE)
+# Muzzle & Wet Black Nose with shine
+ink_ellipse(480, 425, 42, 32, DOG_CREAM)
+ink_circle(480, 415, 15, DOG_NOSE)
+draw_circle(476, 411, 4, (255, 255, 255))
+
+# Polite closed-mouth smile
+draw_ellipse(480, 445, 18, 7, DOG_NOSE)
+draw_ellipse(480, 443, 14, 5, DOG_CREAM)
+
+# 9. Head Fluff Tuft (Jaunty 3-lobe cotton cluster on top of head)
+fluff_cloud([
+    (470, 315, 14), (490, 310, 16), (480, 295, 15)
+])
+
+# 10. Floating Mid-Air Fluff Wisps (8-10 charming multi-lobe clusters)
+fluff_cloud([(270, 320, 14), (290, 305, 12)])
+fluff_cloud([(330, 210, 16), (350, 225, 13)])
+fluff_cloud([(190, 460, 12), (205, 445, 10)])
+fluff_cloud([(690, 230, 18), (710, 215, 14)])
+fluff_cloud([(770, 350, 15), (755, 335, 12)])
+fluff_cloud([(830, 470, 16), (845, 455, 13)])
+fluff_cloud([(310, 500, 13), (325, 515, 11)])
+fluff_cloud([(650, 500, 14), (635, 515, 12)])
+fluff_cloud([(585, 275, 15), (600, 260, 12)])
+fluff_cloud([(395, 265, 14), (380, 250, 11)])
 
 # --- PNG EXPORT ---
 os.makedirs("/output", exist_ok=True)
